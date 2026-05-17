@@ -1,0 +1,10 @@
+<view class="container">
+  <view class="card">
+    <text class="title">工作人员页面</text>
+    <text class="subtitle">开发中</text>
+    <view class="info-section" wx:if="{{archiveNo}}">
+      <text class="info-label">档案编号</text>
+      <text class="info-value">{{archiveNo}}</text>
+    </view>
+  </view>
+</view>

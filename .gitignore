@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+.claude/
+static/qrcodes/*
+miniapp/project.private.config.json

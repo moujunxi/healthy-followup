@@ -1,0 +1,61 @@
+<view class="container">
+  <view class="card">
+    <view class="section-title">身体指标</view>
+    <view class="form-item">
+      <text class="label">身高 (cm)</text>
+      <input class="input" type="digit" placeholder="请输入身高" value="{{height}}" data-field="height" bindinput="onInput"/>
+    </view>
+    <view class="form-item">
+      <text class="label">体重 (kg)</text>
+      <input class="input" type="digit" placeholder="请输入体重" value="{{weight}}" data-field="weight" bindinput="onInput"/>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">慢性病史</view>
+    <view class="form-item">
+      <text class="label">高血压</text>
+      <radio-group class="radio-group" data-field="hypertension" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{hypertension === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{hypertension === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="label">糖尿病</text>
+      <radio-group class="radio-group" data-field="diabetes" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{diabetes === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{diabetes === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="label">冠心病</text>
+      <radio-group class="radio-group" data-field="coronary_heart_disease" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{coronary_heart_disease === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{coronary_heart_disease === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="label">脑卒中</text>
+      <radio-group class="radio-group" data-field="stroke" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{stroke === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{stroke === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="label">慢阻肺 (COPD)</text>
+      <radio-group class="radio-group" data-field="copd" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{copd === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{copd === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+    <view class="form-item">
+      <text class="label">慢性肾病</text>
+      <radio-group class="radio-group" data-field="chronic_kidney_disease" bindchange="onRadioChange">
+        <label class="radio-label"><radio value="1" checked="{{chronic_kidney_disease === '1'}}"/>是</label>
+        <label class="radio-label"><radio value="0" checked="{{chronic_kidney_disease === '0'}}"/>否</label>
+      </radio-group>
+    </view>
+  </view>
+
+  <button class="submit-btn" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting || loading}}">保存</button>
+</view>

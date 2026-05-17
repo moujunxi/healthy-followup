@@ -1,0 +1,83 @@
+<view class="container">
+  <!-- 个人档案卡 -->
+  <view class="card">
+    <view class="profile-header">
+      <text class="name">{{name}}</text>
+      <text class="archive-no">{{archiveNo}}</text>
+    </view>
+    <view class="health-grid">
+      <view class="health-item">
+        <text class="health-value">{{height}}</text>
+        <text class="health-label">身高</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value">{{weight}}</text>
+        <text class="health-label">体重</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{hypertension ? 'warn' : ''}}">{{hypertension ? '是' : '否'}}</text>
+        <text class="health-label">高血压</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{diabetes ? 'warn' : ''}}">{{diabetes ? '是' : '否'}}</text>
+        <text class="health-label">糖尿病</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{coronary_heart_disease ? 'warn' : ''}}">{{coronary_heart_disease ? '是' : '否'}}</text>
+        <text class="health-label">冠心病</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{stroke ? 'warn' : ''}}">{{stroke ? '是' : '否'}}</text>
+        <text class="health-label">脑卒中</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{copd ? 'warn' : ''}}">{{copd ? '是' : '否'}}</text>
+        <text class="health-label">慢阻肺</text>
+      </view>
+      <view class="health-item">
+        <text class="health-value {{chronic_kidney_disease ? 'warn' : ''}}">{{chronic_kidney_disease ? '是' : '否'}}</text>
+        <text class="health-label">慢性肾病</text>
+      </view>
+    </view>
+    <button class="edit-btn" bindtap="goEditProfile">完善健康信息</button>
+  </view>
+
+  <!-- 随访小结 -->
+  <view class="card summary-card">
+    <text class="section-title">随访小结</text>
+    <view class="summary-row">
+      <view class="summary-item">
+        <text class="summary-value">{{followUpCount}} / 4</text>
+        <text class="summary-label">本年度已完成</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-value">{{lastFollowUpDate}}</text>
+        <text class="summary-label">最近一次随访</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 随访记录 -->
+  <view class="card records-card">
+    <text class="section-title">随访记录</text>
+
+    <view wx:if="{{loading}}" class="empty-text">加载中...</view>
+
+    <view wx:elif="{{records.length === 0}}" class="empty-text">暂无随访记录</view>
+
+    <view wx:else class="record-list">
+      <view class="record-item" wx:for="{{records}}" wx:key="date">
+        <view class="record-header">
+          <text class="record-date">{{item.date}}</text>
+          <text class="record-quarter">第{{item.quarter}}季度</text>
+        </view>
+        <view class="record-body">
+          <text wx:for="{{item.data}}" wx:for-item="d" wx:key="field_key" wx:if="{{d.value !== null && d.value !== ''}}">{{d.field_name}}：{{d.value}}{{d.unit ? ' ' + d.unit : ''}}</text>
+          <text wx:if="{{item.gift_name}}" class="gift-text">🎁 {{item.gift_name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <button class="primary-btn" bindtap="goQrcode">查看我的二维码</button>
+</view>

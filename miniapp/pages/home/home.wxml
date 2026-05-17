@@ -1,0 +1,32 @@
+<view class="container">
+  <!-- 登录中 -->
+  <view class="card empty-card" wx:if="{{!loginReady}}">
+    <text class="empty-title">加载中...</text>
+  </view>
+
+  <!-- 未建档 -->
+  <view class="card empty-card" wx:elif="{{!hasProfile}}">
+    <text class="empty-title">您还未建立健康档案</text>
+    <button class="primary-btn" bindtap="goRegister">立即建档</button>
+  </view>
+
+  <!-- 已建档 -->
+  <view wx:else>
+    <view class="card welcome-card">
+      <text class="welcome-text">欢迎回来，{{name}}</text>
+    </view>
+
+    <view class="card info-card">
+      <view class="info-row">
+        <text class="info-label">档案编号</text>
+        <text class="info-value">{{archiveNo}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">本年度随访进度</text>
+        <text class="info-value highlight">已完成 {{followUpCount}}/4 次</text>
+      </view>
+    </view>
+
+    <button class="primary-btn qrcode-btn" bindtap="goQrcode">查看我的二维码</button>
+  </view>
+</view>

@@ -1,0 +1,44 @@
+.container {
+  padding: 60rpx 30rpx;
+}
+
+.card {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 80rpx 40rpx;
+  text-align: center;
+}
+
+.title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.info-section {
+  padding: 30rpx;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.info-label {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+  margin-bottom: 8rpx;
+}
+
+.info-value {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #2c7be5;
+}
