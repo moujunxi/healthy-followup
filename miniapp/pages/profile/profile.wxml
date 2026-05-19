@@ -3,6 +3,7 @@
   <view class="card">
     <view class="profile-header">
       <text class="name">{{name}}</text>
+      <text wx:if="{{memberCount > 1}}" class="switch-link" bindtap="showMemberSheet">切换成员</text>
       <text class="archive-no">{{archiveNo}}</text>
     </view>
     <view class="health-grid">

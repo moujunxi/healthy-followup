@@ -64,3 +64,14 @@
 .submit-btn[disabled] {
   background-color: #a0c4f1;
 }
+
+.picker-value {
+  height: 80rpx;
+  line-height: 80rpx;
+  color: #333;
+  font-size: 28rpx;
+  padding: 0 20rpx;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  background-color: #fafafa;
+}

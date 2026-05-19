@@ -1,6 +1,25 @@
 <view class="container">
   <view class="card">
     <view class="form-item">
+      <text class="label">为谁建档</text>
+      <radio-group class="radio-group" bindchange="toggleForFamily">
+        <label class="radio-label">
+          <radio value="0" checked="{{!forFamily}}"/>本人
+        </label>
+        <label class="radio-label">
+          <radio value="1" checked="{{forFamily}}"/>家人
+        </label>
+      </radio-group>
+    </view>
+
+    <view class="form-item" wx:if="{{forFamily}}">
+      <text class="label">与本人关系</text>
+      <picker mode="selector" range="{{relationList}}" value="0" bindchange="onRelationChange">
+        <view class="picker-value">{{relation}}</view>
+      </picker>
+    </view>
+
+    <view class="form-item">
       <text class="label">姓名 <text class="required">*</text></text>
       <input class="input" placeholder="请输入姓名" value="{{name}}" data-field="name" bindinput="onInput" maxlength="50"/>
     </view>
@@ -13,16 +32,6 @@
     <view class="form-item">
       <text class="label">手机号</text>
       <input class="input" type="number" placeholder="请输入11位手机号" value="{{phone}}" data-field="phone" bindinput="onInput" maxlength="11"/>
-    </view>
-
-    <view class="form-item">
-      <text class="label">身高 (cm)</text>
-      <input class="input" type="digit" placeholder="请输入身高" value="{{height}}" data-field="height" bindinput="onInput"/>
-    </view>
-
-    <view class="form-item">
-      <text class="label">体重 (kg)</text>
-      <input class="input" type="digit" placeholder="请输入体重" value="{{weight}}" data-field="weight" bindinput="onInput"/>
     </view>
 
     <view class="form-item">
@@ -47,6 +56,11 @@
           <radio value="0" checked="{{diabetes === '0'}}"/>否
         </label>
       </radio-group>
+    </view>
+
+    <view class="form-item" wx:for="{{notes}}" wx:key="index">
+      <text class="label">{{index === 0 ? '其他病史（选填）' : ''}}</text>
+      <input class="input" placeholder="如：高血脂、痛风..." value="{{item}}" data-index="{{index}}" bindinput="onNoteInput" bindblur="onNoteBlur"/>
     </view>
   </view>
 

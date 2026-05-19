@@ -15,6 +15,8 @@ class RegisterRequest(BaseModel):
     stroke: bool = False
     copd: bool = False
     chronic_kidney_disease: bool = False
+    notes: Optional[str] = None
+    relation: str = "本人"
     code: str
 
     @field_validator("id_card")
@@ -55,14 +57,13 @@ class LoginRequest(BaseModel):
 
 
 class ProfileUpdateRequest(BaseModel):
-    height: Optional[float] = None
-    weight: Optional[float] = None
     hypertension: Optional[bool] = None
     diabetes: Optional[bool] = None
     coronary_heart_disease: Optional[bool] = None
     stroke: Optional[bool] = None
     copd: Optional[bool] = None
     chronic_kidney_disease: Optional[bool] = None
+    notes: Optional[str] = None
 
 
 class StaffLoginRequest(BaseModel):

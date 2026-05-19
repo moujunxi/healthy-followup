@@ -1,17 +1,5 @@
 <view class="container">
   <view class="card">
-    <view class="section-title">身体指标</view>
-    <view class="form-item">
-      <text class="label">身高 (cm)</text>
-      <input class="input" type="digit" placeholder="请输入身高" value="{{height}}" data-field="height" bindinput="onInput"/>
-    </view>
-    <view class="form-item">
-      <text class="label">体重 (kg)</text>
-      <input class="input" type="digit" placeholder="请输入体重" value="{{weight}}" data-field="weight" bindinput="onInput"/>
-    </view>
-  </view>
-
-  <view class="card">
     <view class="section-title">慢性病史</view>
     <view class="form-item">
       <text class="label">高血压</text>
@@ -54,6 +42,11 @@
         <label class="radio-label"><radio value="1" checked="{{chronic_kidney_disease === '1'}}"/>是</label>
         <label class="radio-label"><radio value="0" checked="{{chronic_kidney_disease === '0'}}"/>否</label>
       </radio-group>
+    </view>
+
+    <view class="form-item" wx:for="{{notes}}" wx:key="index">
+      <text class="label">{{index === 0 ? '其他病史（选填）' : ''}}</text>
+      <input class="input" placeholder="如：高血脂、痛风..." value="{{item}}" data-index="{{index}}" bindinput="onNoteInput" bindblur="onNoteBlur"/>
     </view>
   </view>
 

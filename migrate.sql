@@ -60,3 +60,17 @@ UPDATE staff SET status = 1;
 -- 6. 将现有明文密码升级为 bcrypt
 -- 需在 Python 环境执行：
 -- python -c "import bcrypt,pymysql;c=pymysql.connect(host='localhost',user='root',password='123456',database='healthy_demo');cur=c.cursor();cur.execute('SELECT id,password_hash FROM staff');rows=cur.fetchall();[(cur.execute('UPDATE staff SET password_hash=%s WHERE id=%s',(bcrypt.hashpw(r[1].encode(),bcrypt.gensalt()).decode(),r[0]))) for r in rows];c.commit();c.close();print('done')"
+
+-- ============================================================
+-- 家庭账号与多成员管理
+-- ============================================================
+
+-- 7. residents 表新增家庭关系字段
+ALTER TABLE residents ADD COLUMN primary_openid VARCHAR(64) DEFAULT NULL COMMENT '主账号openid';
+ALTER TABLE residents ADD COLUMN relation VARCHAR(20) DEFAULT NULL COMMENT '与主账号关系：本人/配偶/父亲/母亲/儿子/女儿/其他';
+-- 将现有数据的 primary_openid 填充为 openid_miniapp，relation 设为"本人"
+UPDATE residents SET primary_openid = openid_miniapp, relation = '本人' WHERE primary_openid IS NULL;
+-- 移除 openid_miniapp 唯一索引（允许同一微信建档多个家人），先加普通索引再删唯一索引
+-- 注意：init.sql 中原为 INDEX idx_openid_miniapp，若之前建了唯一索引则执行下面两行
+-- ALTER TABLE residents DROP INDEX idx_openid_miniapp;
+-- ALTER TABLE residents ADD INDEX idx_openid_miniapp (openid_miniapp);

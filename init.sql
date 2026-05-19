@@ -7,6 +7,8 @@ CREATE DATABASE IF NOT EXISTS healthy_demo
 
 USE healthy_demo;
 
+SET NAMES utf8mb4;
+
 -- 居民表
 CREATE TABLE residents (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -23,8 +25,11 @@ CREATE TABLE residents (
     copd TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否慢阻肺 1是0否',
     chronic_kidney_disease TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否慢性肾病 1是0否',
     openid_miniapp VARCHAR(64) NOT NULL COMMENT '微信小程序openid',
+    primary_openid VARCHAR(64) DEFAULT NULL COMMENT '主账号openid',
+    relation VARCHAR(20) DEFAULT NULL COMMENT '与主账号关系',
     openid_mp VARCHAR(64) DEFAULT NULL COMMENT '公众号openid',
     qrcode_url VARCHAR(512) DEFAULT NULL COMMENT '小程序码图片URL',
+    notes VARCHAR(500) DEFAULT NULL COMMENT '其他病史备注',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '建档时间',
     UNIQUE KEY uk_archive_no (archive_no),
     UNIQUE KEY uk_id_card (id_card),
@@ -75,7 +80,7 @@ CREATE TABLE follow_ups (
 CREATE TABLE followup_fields (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     field_key VARCHAR(32) NOT NULL COMMENT '字段标识',
-    field_name VARCHAR(50) NOT NULL COMMENT '字段显示名',
+    field_name VARCHAR(100) NOT NULL COMMENT '字段显示名',
     field_type VARCHAR(16) NOT NULL DEFAULT 'number' COMMENT 'number/text/select',
     unit VARCHAR(16) NOT NULL DEFAULT '' COMMENT '单位',
     options JSON DEFAULT NULL COMMENT 'select类型的可选项',
@@ -92,3 +97,14 @@ INSERT INTO followup_fields (field_key, field_name, field_type, unit, is_require
 ('sbp', '收缩压', 'number', 'mmHg', 0, 1),
 ('dbp', '舒张压', 'number', 'mmHg', 0, 2),
 ('glucose', '血糖', 'number', 'mmol/L', 0, 3);
+
+-- 操作日志表
+CREATE TABLE operation_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    staff_name VARCHAR(50) NOT NULL COMMENT '操作员工名',
+    action VARCHAR(32) NOT NULL COMMENT '操作类型',
+    target VARCHAR(200) NOT NULL DEFAULT '' COMMENT '操作对象',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+    INDEX idx_action (action),
+    INDEX idx_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='操作日志表';

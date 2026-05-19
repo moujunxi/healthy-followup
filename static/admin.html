@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>健康随访管理后台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='22' width='100' height='100' fill='%23409eff'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='54' font-family='sans-serif'>♥</text></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/element-plus/dist/index.css">
 <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/element-plus/dist/index.full.min.js"></script>
@@ -155,6 +156,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
         <div class="nav-item" :class="{active:currentMenu==='gifts'}" @click="switchMenu('gifts')">
           <span class="nav-icon">&#127873;</span> <span>礼品管理</span>
         </div>
+        <div class="nav-item" :class="{active:currentMenu==='export'}" @click="switchMenu('export')">
+          <span class="nav-icon">&#128229;</span> <span>数据导出</span>
+        </div>
         <div class="nav-item" :class="{active:currentMenu==='dashboard'}" @click="switchMenu('dashboard')">
           <span class="nav-icon">&#128200;</span> <span>统计看板</span>
         </div>
@@ -164,6 +168,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
         <div v-if="staffRole==='admin'" class="nav-item" :class="{active:currentMenu==='staff'}" @click="switchMenu('staff')">
           <span class="nav-icon">&#128101;</span> <span>员工管理</span>
         </div>
+        <div v-if="staffRole==='admin'" class="nav-item" :class="{active:currentMenu==='logs'}" @click="switchMenu('logs')">
+          <span class="nav-icon">&#128214;</span> <span>操作日志</span>
+        </div>
       </nav>
     </aside>
 
@@ -171,7 +178,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
     <div class="main-wrap">
       <header class="header">
         <div class="header-left">
-          <div class="header-breadcrumb">首页 / <span>{{menuLabel}}</span></div>
+          <div class="header-breadcrumb"><span style="margin-right:4px">&#x1F3E0;</span> 首页 / <span>{{menuLabel}}</span></div>
         </div>
         <div class="header-right">
           <div class="header-user">
@@ -189,8 +196,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
           <div class="page-title">居民管理</div>
           <div class="card">
             <div class="toolbar">
-              <el-input v-model="searchKeyword" placeholder="搜索姓名 / 手机号 / 身份证" clearable @clear="searchResults=[]" @keyup.enter="searchResidents" style="width:340px" size="default"/>
+              <el-input v-model="searchKeyword" placeholder="搜索姓名 / 手机号 / 身份证 / 档案编号" clearable @clear="searchResults=[]" @keyup.enter="searchResidents" style="width:340px" size="default"/>
               <el-button type="primary" @click="searchResidents">搜索</el-button>
+              <el-button @click="showImportDialog = true">批量导入</el-button>
               <span v-if="searchResults.length" style="color:#909399;font-size:13px">找到 {{searchResults.length}} 条结果</span>
             </div>
             <el-table :data="searchResults" stripe highlight-current-row style="width:100%" @row-click="selectResident" empty-text="输入关键词搜索居民">
@@ -306,6 +314,103 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
           </template>
         </template>
 
+                  <!-- 批量导入对话框 -->
+          <el-dialog v-model="showImportDialog" title="批量导入居民档案" width="640px" destroy-on-close @closed="resetImport">
+            <div style="margin-bottom:20px">
+              <el-steps :active="importStep" align-center finish-status="success">
+                <el-step title="下载模板" />
+                <el-step title="上传文件" />
+                <el-step title="查看结果" />
+              </el-steps>
+            </div>
+
+            <!-- 步骤1: 下载模板 + 上传 -->
+            <template v-if="importStep <= 1">
+              <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px">
+                <span style="font-size:13px;color:#606266">1. 下载模板，按格式填写居民数据</span>
+                <el-button size="small" type="primary" plain @click="downloadTemplate">下载模板</el-button>
+              </div>
+              <div style="margin-bottom:16px">
+                <span style="font-size:13px;color:#606266">2. 上传填写好的 Excel 文件（.xlsx，不超过 10MB）</span>
+              </div>
+              <el-upload
+                ref="uploadRef"
+                drag
+                :auto-upload="false"
+                :limit="1"
+                accept=".xlsx"
+                :on-change="handleFileChange"
+                :on-remove="handleFileRemove"
+                :file-list="uploadFiles"
+              >
+                <div style="padding:20px 0">
+                  <div style="font-size:32px;color:#c0c4cc;margin-bottom:8px">&#128196;</div>
+                  <div style="font-size:14px;color:#606266">将文件拖到此处，或<em style="color:#409eff">点击选择</em></div>
+                  <div style="font-size:12px;color:#c0c4cc;margin-top:4px">仅支持 .xlsx 文件</div>
+                </div>
+              </el-upload>
+              <div style="margin-top:20px;text-align:right">
+                <el-button @click="showImportDialog = false">取消</el-button>
+                <el-button type="primary" @click="doImport" :loading="importLoading" :disabled="!importFile">开始导入</el-button>
+              </div>
+            </template>
+
+            <!-- 步骤2: 导入中 -->
+            <template v-if="importStep === 2">
+              <div style="text-align:center;padding:40px 0">
+                <el-icon class="is-loading" style="font-size:40px;color:#409eff"><svg viewBox="0 0 1024 1024" width="40" height="40"><path d="M512 64a448 448 0 1 0 448 448h-64A384 384 0 1 1 512 128V64z" fill="#409eff"/></svg></el-icon>
+                <p style="margin-top:16px;color:#909399">正在导入数据，请稍候...</p>
+              </div>
+            </template>
+
+            <!-- 步骤3: 结果展示 -->
+            <template v-if="importStep === 3">
+              <div style="display:flex;gap:16px;margin-bottom:20px">
+                <div style="flex:1;background:#f0f9eb;border-radius:8px;padding:16px;text-align:center">
+                  <div style="font-size:28px;font-weight:700;color:#67c23a">{{importResult.success}}</div>
+                  <div style="font-size:12px;color:#909399;margin-top:4px">成功导入</div>
+                </div>
+                <div style="flex:1;background:#fdf6ec;border-radius:8px;padding:16px;text-align:center">
+                  <div style="font-size:28px;font-weight:700;color:#e6a23c">{{importResult.skip_exists}}</div>
+                  <div style="font-size:12px;color:#909399;margin-top:4px">已存在跳过</div>
+                </div>
+                <div style="flex:1;background:#fef0f0;border-radius:8px;padding:16px;text-align:center">
+                  <div style="font-size:28px;font-weight:700;color:#f56c6c">{{importResult.skip_error}}</div>
+                  <div style="font-size:12px;color:#909399;margin-top:4px">格式错误</div>
+                </div>
+              </div>
+
+              <!-- 错误详情 -->
+              <div v-if="importResult.errors && importResult.errors.length" style="margin-bottom:12px">
+                <el-collapse>
+                  <el-collapse-item :title="'格式错误明细（'+importResult.errors.length+'条）'">
+                    <el-table :data="importResult.errors" size="small" max-height="200" stripe>
+                      <el-table-column prop="row" label="行号" width="70" />
+                      <el-table-column prop="name" label="姓名" width="100" />
+                      <el-table-column prop="reason" label="错误原因" />
+                    </el-table>
+                  </el-collapse-item>
+                </el-collapse>
+              </div>
+              <!-- 已存在明细 -->
+              <div v-if="importResult.exists && importResult.exists.length">
+                <el-collapse>
+                  <el-collapse-item :title="'已存在明细（'+importResult.exists.length+'条）'">
+                    <el-table :data="importResult.exists" size="small" max-height="200" stripe>
+                      <el-table-column prop="row" label="行号" width="70" />
+                      <el-table-column prop="name" label="姓名" width="100" />
+                      <el-table-column prop="archive_no" label="已有档案编号" />
+                    </el-table>
+                  </el-collapse-item>
+                </el-collapse>
+              </div>
+              <div style="text-align:right;margin-top:16px">
+                <el-button type="primary" @click="showImportDialog = false; searchResidents()">完成</el-button>
+              </div>
+            </template>
+          </el-dialog>
+        </template>
+
         <!-- ===== 未随访提醒 ===== -->
         <template v-if="currentMenu==='missed'">
           <div class="page-title">未随访提醒</div>
@@ -382,6 +487,32 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
               <el-button type="primary" @click="saveGift" :disabled="!giftForm.name.trim()">保存</el-button>
             </template>
           </el-dialog>
+        </template>
+
+        <!-- ===== 数据导出 ===== -->
+        <template v-if="currentMenu==='export'">
+          <div class="page-title">数据导出</div>
+          <div class="card">
+            <div class="card-header">导出居民档案</div>
+            <p style="color:#909399;font-size:13px;margin-bottom:16px">导出全部已建档居民的基本信息</p>
+            <el-button type="primary" @click="exportResidents" :loading="exportResidentsLoading">导出 Excel</el-button>
+          </div>
+          <div class="card">
+            <div class="card-header">导出随访明细</div>
+            <div class="toolbar">
+              <el-select v-model="exportFuYear" style="width:110px">
+                <el-option v-for="y in exportYears" :key="y" :label="y+'年'" :value="y"/>
+              </el-select>
+              <el-select v-model="exportFuQuarter" style="width:130px">
+                <el-option :value="0" label="全年"/>
+                <el-option :value="1" label="第一季度 (Q1)"/>
+                <el-option :value="2" label="第二季度 (Q2)"/>
+                <el-option :value="3" label="第三季度 (Q3)"/>
+                <el-option :value="4" label="第四季度 (Q4)"/>
+              </el-select>
+              <el-button type="primary" @click="exportFollowups" :loading="exportFollowupsLoading">导出 Excel</el-button>
+            </div>
+          </div>
         </template>
 
         <!-- ===== 随访字段配置 ===== -->
@@ -542,6 +673,36 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC'
           </el-dialog>
         </template>
 
+        <!-- ===== 操作日志 ===== -->
+        <template v-if="currentMenu==='logs'">
+          <div class="page-title">操作日志</div>
+          <div class="card">
+            <div class="toolbar">
+              <el-select v-model="logFilter.action" placeholder="操作类型" clearable style="width:130px">
+                <el-option v-for="a in logActions" :key="a.value" :label="a.label" :value="a.value"/>
+              </el-select>
+              <el-input v-model="logFilter.staff_name" placeholder="操作人" clearable style="width:140px" size="default"/>
+              <el-date-picker v-model="logFilter.dates" type="daterange" range-separator="至" start-placeholder="开始" end-placeholder="结束" value-format="YYYY-MM-DD" style="width:240px" size="default"/>
+              <el-button type="primary" @click="loadLogs">查询</el-button>
+            </div>
+            <el-table :data="logList" stripe size="small" style="width:100%" empty-text="暂无操作记录">
+              <el-table-column label="时间" width="160">
+                <template #default="s">{{s.row.created_at}}</template>
+              </el-table-column>
+              <el-table-column prop="staff_name" label="操作人" width="100"/>
+              <el-table-column label="操作" min-width="200">
+                <template #default="s">
+                  <span :style="{color:logActionColor(s.row.action)}">{{logActionLabel(s.row.action)}}</span>
+                  <span v-if="s.row.target" style="color:#909399;margin-left:8px">{{s.row.target}}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end">
+              <el-pagination v-model:current-page="logPage" :page-size="20" :total="logTotal" layout="total, prev, pager, next" size="small" @current-change="loadLogs"/>
+            </div>
+          </div>
+        </template>
+
         <!-- ===== 统计看板 ===== -->
         <template v-if="currentMenu==='dashboard'">
           <div class="page-title">统计看板</div>
@@ -591,7 +752,7 @@ const app = createApp({
     const currentMenu = ref('residents')
 
     const menuLabel = computed(() => ({
-      residents: '居民管理', missed: '未随访提醒', gifts: '礼品管理', dashboard: '统计看板', fields: '随访字段配置'
+      residents: '居民管理', missed: '未随访提醒', gifts: '礼品管理', export: '数据导出', dashboard: '统计看板', fields: '随访字段配置', staff: '员工管理', logs: '操作日志'
     })[currentMenu.value] || '')
 
     // 居民
@@ -602,6 +763,15 @@ const app = createApp({
     const followupForm = reactive({ sbp: null, dbp: null, glucose: null, gift_id: null, gift_issued: false })
     const followupExistingId = ref(null)
     const followupLoading = ref(false)
+
+    // 批量导入
+    const showImportDialog = ref(false)
+    const importStep = ref(0)
+    const importFile = ref(null)
+    const uploadFiles = ref([])
+    const importLoading = ref(false)
+    const uploadRef = ref(null)
+    const importResult = reactive({ total: 0, success: 0, skip_exists: 0, skip_error: 0, errors: [], exists: [] })
 
     const currentQuarterLabel = computed(() => {
       const m = new Date().getMonth()
@@ -622,6 +792,13 @@ const app = createApp({
     const activeGifts = computed(() => giftList.value.filter(g => g.status === 1))
     const showGiftDialog = ref(false)
     const giftForm = reactive({ id: null, name: '' })
+
+    // 数据导出
+    const exportResidentsLoading = ref(false)
+    const exportFollowupsLoading = ref(false)
+    const exportFuYear = ref(currentY)
+    const exportFuQuarter = ref(0)
+    const exportYears = Array.from({ length: 5 }, (_, i) => currentY - 2 + i)
 
     // 动态字段
     const activeFields = ref([])
@@ -706,6 +883,52 @@ const app = createApp({
         const res = await api('GET', '/api/residents/search?keyword=' + encodeURIComponent(searchKeyword.value))
         searchResults.value = res.data || []
       } catch (e) { ElementPlus.ElMessage.error(e.message) }
+    }
+
+    // 批量导入
+    function downloadTemplate() {
+      fetch('/api/residents/import/template', { headers: { 'Authorization': 'Bearer ' + token.value } })
+        .then(res => { if (!res.ok) throw new Error('下载失败'); return res.blob() })
+        .then(blob => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = ''; a.click(); URL.revokeObjectURL(url) })
+        .catch(e => ElementPlus.ElMessage.error(e.message))
+    }
+    function handleFileChange(file) {
+      importFile.value = file.raw
+      uploadFiles.value = [{ name: file.name }]
+    }
+    function handleFileRemove() {
+      importFile.value = null
+      uploadFiles.value = []
+    }
+    function resetImport() {
+      importStep.value = 0
+      importFile.value = null
+      uploadFiles.value = []
+      importLoading.value = false
+      Object.assign(importResult, { total: 0, success: 0, skip_exists: 0, skip_error: 0, errors: [], exists: [] })
+    }
+    async function doImport() {
+      if (!importFile.value) { ElementPlus.ElMessage.warning('请先选择文件'); return }
+      importLoading.value = true
+      importStep.value = 2
+      try {
+        const formData = new FormData()
+        formData.append('file', importFile.value)
+        const res = await fetch('/api/residents/import', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + token.value },
+          body: formData,
+        })
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || '导入失败') }
+        const data = await res.json()
+        if (data.code === 0) {
+          Object.assign(importResult, data.data)
+          importStep.value = 3
+        } else {
+          throw new Error(data.message || '导入失败')
+        }
+      } catch (e) { ElementPlus.ElMessage.error(e.message); importStep.value = 1 }
+      finally { importLoading.value = false }
     }
 
     // 选中居民
@@ -836,6 +1059,37 @@ const app = createApp({
       } catch (e) { ElementPlus.ElMessage.error(e.message) }
     }
 
+    // 数据导出
+    async function exportResidents() {
+      exportResidentsLoading.value = true
+      try {
+        const res = await fetch('/api/export/residents', { headers: { 'Authorization': 'Bearer ' + token.value } })
+        if (!res.ok) throw new Error('导出失败')
+        const blob = await res.blob()
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url; a.download = ''; a.click(); URL.revokeObjectURL(url)
+        ElementPlus.ElMessage.success('居民档案导出成功')
+      } catch (e) { ElementPlus.ElMessage.error(e.message) }
+      finally { exportResidentsLoading.value = false }
+    }
+
+    async function exportFollowups() {
+      exportFollowupsLoading.value = true
+      try {
+        const res = await fetch('/api/export/followups?year=' + exportFuYear.value + '&quarter=' + exportFuQuarter.value, {
+          headers: { 'Authorization': 'Bearer ' + token.value }
+        })
+        if (!res.ok) throw new Error('导出失败')
+        const blob = await res.blob()
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url; a.download = ''; a.click(); URL.revokeObjectURL(url)
+        ElementPlus.ElMessage.success('随访明细导出成功')
+      } catch (e) { ElementPlus.ElMessage.error(e.message) }
+      finally { exportFollowupsLoading.value = false }
+    }
+
     // 看板
     async function loadDashboard() {
       try {
@@ -922,6 +1176,40 @@ const app = createApp({
       } catch (e) { ElementPlus.ElMessage.error(e.message) }
     }
 
+    // 操作日志
+    const logList = ref([])
+    const logTotal = ref(0)
+    const logPage = ref(1)
+    const logFilter = reactive({ staff_name: '', action: '', dates: [] })
+    const logActions = [
+      {label:'登录成功',value:'login_success'},{label:'登录失败',value:'login_failed'},
+      {label:'随访录入',value:'followup_create'},{label:'随访更新',value:'followup_update'},
+      {label:'字段新增',value:'field_create'},{label:'字段修改',value:'field_update'},{label:'字段删除',value:'field_delete'},
+      {label:'礼品新增',value:'gift_create'},{label:'礼品修改',value:'gift_update'},
+      {label:'员工新增',value:'staff_create'},{label:'员工修改',value:'staff_update'},
+      {label:'导出档案',value:'export_residents'},{label:'导出随访',value:'export_followups'},
+      {label:'批量导入',value:'import_residents'},
+    ]
+    function logActionLabel(v) { const a = logActions.find(x => x.value === v); return a ? a.label : v }
+    function logActionColor(v) {
+      if (v.includes('failed')) return '#f56c6c'
+      if (v.includes('delete')) return '#909399'
+      if (v.includes('update')) return '#e6a23c'
+      return '#409eff'
+    }
+    async function loadLogs() {
+      const p = [`page=${logPage.value}`, `page_size=20`]
+      if (logFilter.staff_name) p.push('staff_name=' + encodeURIComponent(logFilter.staff_name))
+      if (logFilter.action) p.push('action=' + logFilter.action)
+      if (logFilter.dates && logFilter.dates.length === 2) {
+        p.push('start_date=' + logFilter.dates[0]); p.push('end_date=' + logFilter.dates[1])
+      }
+      try {
+        const res = await api('GET', '/api/logs?' + p.join('&'))
+        logList.value = res.data.list || []; logTotal.value = res.data.total || 0
+      } catch (e) { ElementPlus.ElMessage.error(e.message) }
+    }
+
     // 字段管理
     async function loadFields() {
       try {
@@ -1000,21 +1288,27 @@ const app = createApp({
       if (v === 'fields') loadFields()
       if (v === 'residents') loadActiveFields()
       if (v === 'staff') loadStaff()
+      if (v === 'logs') loadLogs()
     })
 
     return {
       token, staffName, staffRole, currentStaffId, loginForm, loginLoading, currentMenu, menuLabel, currentQuarterLabel,
       searchKeyword, searchResults, selectedResident, historyRecords,
       followupForm, followupData, followupExistingId, followupLoading, resetFollowupForm,
+      showImportDialog, importStep, importFile, uploadFiles, importLoading, uploadRef, importResult,
       missedYear, missedQuarter, years, missedList,
       giftList, activeGifts, showGiftDialog, giftForm,
       dashYear, dashData,
       activeFields, allFields, showFieldDialog, fieldForm,
+      exportResidentsLoading, exportFollowupsLoading, exportFuYear, exportFuQuarter, exportYears,
       staffList, showStaffDialog, staffForm, showPwdDialog, pwdForm,
       switchMenu, doLogin, doLogout, searchResidents, selectResident, submitFollowup,
-      loadMissed, exportMissed, loadGifts, openGiftDialog, saveGift, toggleGift, loadDashboard,
+      downloadTemplate, handleFileChange, handleFileRemove, resetImport, doImport,
+      loadMissed, exportMissed, loadGifts, openGiftDialog, saveGift, toggleGift,
+      exportResidents, exportFollowups, loadDashboard,
       loadFields, loadActiveFields, openFieldDialog, saveField, moveField, toggleFieldActive,
       loadStaff, openStaffDialog, saveStaff, openPwdDialog, savePwd, toggleStaffStatus,
+      logList, logTotal, logPage, logFilter, logActions, logActionLabel, logActionColor, loadLogs,
     }
   }
 })

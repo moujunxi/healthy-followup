@@ -16,11 +16,13 @@ Page({
     followUpCount: 0,
     lastFollowUpDate: '',
     records: [],
-    loading: true
+    loading: true,
+    memberCount: 0
   },
 
   onShow() {
     const g = app.globalData
+    this.setData({ memberCount: (g.members || []).length })
     if (g.archiveNo) {
       this.loadAll(g.archiveNo)
     }
@@ -71,5 +73,19 @@ Page({
 
   goEditProfile() {
     wx.navigateTo({ url: '/pages/edit-profile/edit-profile' })
+  },
+
+  showMemberSheet() {
+    const members = getApp().globalData.members || []
+    const items = members.map(m => m.name + '（' + m.relation + '）')
+    wx.showActionSheet({
+      itemList: items,
+      success: (res) => {
+        const m = members[res.tapIndex]
+        getApp().switchMember(m.archive_no)
+        this.onShow()
+        wx.showToast({ title: '已切换到 ' + m.name, icon: 'success' })
+      }
+    })
   }
 })

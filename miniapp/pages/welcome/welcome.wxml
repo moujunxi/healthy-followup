@@ -1,0 +1,15 @@
+<view class="wrap">
+  <view class="main">
+    <view class="logo">
+      <view class="logo-icon">♥</view>
+    </view>
+    <text class="title">社区健康随访系统</text>
+    <text class="desc">微信授权后可查看您的健康档案</text>
+  </view>
+  <view class="footer">
+    <button class="auth-btn" bindtap="doAuth" disabled="{{loading}}" loading="{{loading}}">
+      {{loading ? '正在验证身份...' : '微信授权进入'}}
+    </button>
+    <text class="tip">点击即同意授权获取您的微信信息</text>
+  </view>
+</view>

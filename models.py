@@ -20,8 +20,11 @@ class Resident(Base):
     copd = Column(Integer, nullable=False, default=0)
     chronic_kidney_disease = Column(Integer, nullable=False, default=0)
     openid_miniapp = Column(String(64), nullable=False)
+    primary_openid = Column(String(64), nullable=True)
+    relation = Column(String(20), nullable=True)
     openid_mp = Column(String(64), nullable=True)
     qrcode_url = Column(String(512), nullable=True)
+    notes = Column(String(500), nullable=True)
     created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
     follow_ups = relationship("FollowUp", back_populates="resident")
@@ -54,7 +57,7 @@ class FollowUpField(Base):
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     field_key = Column(String(32), unique=True, nullable=False)
-    field_name = Column(String(50), nullable=False)
+    field_name = Column(String(100), nullable=False)
     field_type = Column(String(16), nullable=False, default="number")
     unit = Column(String(16), nullable=False, default="")
     options = Column(JSON, nullable=True)
@@ -80,3 +83,13 @@ class FollowUp(Base):
 
     resident = relationship("Resident", back_populates="follow_ups")
     gift = relationship("Gift", back_populates="follow_ups")
+
+
+class OperationLog(Base):
+    __tablename__ = "operation_logs"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    staff_name = Column(String(50), nullable=False)
+    action = Column(String(32), nullable=False)
+    target = Column(String(200), nullable=False, default="")
+    created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
