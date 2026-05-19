@@ -250,7 +250,7 @@ def download_import_template(_staff: dict = Depends(get_current_staff)):
     ws = wb.active
     ws.title = "居民档案导入模板"
     ws.append(["姓名", "身份证号", "手机号", "身高(cm)", "体重(kg)", "高血压(是/否)", "糖尿病(是/否)"])
-    ws.append(["张三", "110101199001011234", "13800138000", 170, 70, "是", "否"])
+    ws.append(["张三", "110101199001010000", "13800000000", 170, 70, "是", "否"])
     output = io.BytesIO()
     wb.save(output)
     output.seek(0)

@@ -747,7 +747,7 @@ const app = createApp({
     const staffName = ref(localStorage.getItem('admin_name') || '管理员')
     const staffRole = ref(localStorage.getItem('admin_role') || 'staff')
     const currentStaffId = ref(parseInt(localStorage.getItem('admin_staff_id')) || 0)
-    const loginForm = reactive({ username: 'admin', password: '123456' })
+    const loginForm = reactive({ username: '', password: '' })
     const loginLoading = ref(false)
     const currentMenu = ref('residents')
 
