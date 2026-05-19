@@ -4,7 +4,9 @@ from jose import jwt, JWTError
 from fastapi import HTTPException, Depends
 from fastapi import Header
 
-SECRET_KEY = os.getenv("JWT_SECRET", "healthy-demo-secret-key-change-in-production")
+SECRET_KEY = os.getenv("JWT_SECRET")
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET 环境变量未设置")
 ALGORITHM = "HS256"
 EXPIRE_HOURS = 24
 
